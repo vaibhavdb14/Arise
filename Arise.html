@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Focus Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-color: #f7f5f0; 
+            --container-bg: #ffffff;
+            --text-dark: #2c3e50;
+            --text-light: #7f8c8d;
+            --accent-primary: #5c7c89; 
+            --accent-hover: #45606b;
+            --success: #6b8e23; 
+            --danger: #d9534f;
+            --streak-color: #e67e22;
+            --border: #e0ded9;
+        }
+
+        body {
+            font-family: 'Playfair Display', serif;
+            background-color: var(--bg-color);
+            color: var(--text-dark);
+            margin: 0;
+            padding: 40px 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        /* Dashboard Layout */
+        .dashboard-container {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 30px;
+            max-width: 1000px;
+            width: 100%;
+        }
+
+        .panel {
+            background: var(--container-bg);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+        }
+
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+            height: fit-content;
+        }
+
+        h1, h2 {
+            margin: 0;
+            color: var(--text-dark);
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            text-align: center;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        h2 {
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+
+        .stat-box {
+            background: var(--bg-color);
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 1.1rem;
+        }
+
+        .stat-box span {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--accent-primary);
+        }
+
+        .streak-box span {
+            color: var(--streak-color);
+        }
+
+        /* Input Form */
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            background: var(--bg-color);
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+
+        input {
+            padding: 12px 15px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 1rem;
+            background-color: var(--container-bg);
+            color: var(--text-dark);
+        }
+
+        button {
+            padding: 12px 20px;
+            border: none;
+            background: var(--accent-primary);
+            color: white;
+            border-radius: 6px;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 1rem;
+            transition: background 0.3s ease;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: var(--accent-hover);
+        }
+
+        button:disabled {
+            background: #bdc3c7;
+            cursor: not-allowed;
+        }
+
+        /* Main Task Area */
+        .notification {
+            color: var(--danger);
+            margin-bottom: 20px;
+            font-style: italic;
+            min-height: 24px;
+        }
+
+        .task-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .task {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            background: var(--bg-color);
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            transition: opacity 0.3s ease;
+        }
+
+        .task.completed {
+            opacity: 0.6;
+        }
+
+        .task-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-size: 1.2rem;
+        }
+
+        .task.completed .task-title {
+            text-decoration: line-through;
+            color: var(--text-light);
+        }
+
+        .weight-badge {
+            background: var(--accent-primary);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .btn-complete {
+            background: var(--success);
+        }
+
+        .btn-complete:hover {
+            background: #55711b;
+        }
+
+        .done-text {
+            color: var(--success);
+            font-weight: bold;
+            font-style: italic;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: var(--text-light);
+            font-style: italic;
+            margin-top: 40px;
+        }
+
+        /* Responsive */
+        @media (max-width: 800px) {
+            .dashboard-container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="dashboard-container">
+        <aside class="panel sidebar">
+            <h1>Focus Hub</h1>
+            
+            <div class="stats-grid">
+                <div class="stat-box">
+                    Total Score
+                    <span id="total-score">0</span>
+                </div>
+                <div class="stat-box">
+                    Points Left
+                    <span><span id="available-points">10</span>/10</span>
+                </div>
+                <div class="stat-box streak-box">
+                    Active Streak
+                    <span><span id="streak-days">1</span> 🔥</span>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <input type="text" id="task-name" placeholder="What needs to be done?">
+                <input type="number" id="task-weight" placeholder="Weight (1-10)" min="1" max="10">
+                <button id="add-btn" onclick="addTask()">Add Task</button>
+            </div>
+        </aside>
+
+        <main class="panel">
+            <h2>Today's Objectives</h2>
+            <div id="notification" class="notification"></div>
+            
+            <div id="task-list" class="task-list">
+                </div>
+        </main>
+    </div>
+
+    <script>
+        const LOCAL_STORAGE_KEY = 'dailyFocusData';
+
+        // Default application state
+        let appState = {
+            totalScore: 0,
+            availablePoints: 10,
+            streak: 1,
+            lastLoginDate: new Date().toDateString(),
+            tasks: [],
+            dailyMessage: ''
+        };
+
+        // Initialize App
+        function init() {
+            const savedData = localStorage.getItem(LOCAL_STORAGE_KEY);
+            if (savedData) {
+                appState = JSON.parse(savedData);
+                checkDateChange();
+            }
+            renderUI();
+        }
+
+        function saveState() {
+            localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(appState));
+        }
+
+        // Handle daily resets, streaks, and penalties
+        function checkDateChange() {
+            const today = new Date();
+            const todayStr = today.toDateString();
+            
+            if (appState.lastLoginDate !== todayStr) {
+                let penaltyPoints = 0;
+                
+                // Calculate penalty for unfinished tasks
+                appState.tasks.forEach(task => {
+                    if (!task.completed) {
+                        penaltyPoints += task.weight;
+                    }
+                });
+
+                // Calculate Streak
+                const yesterday = new Date(today);
+                yesterday.setDate(yesterday.getDate() - 1);
+                
+                if (appState.lastLoginDate === yesterday.toDateString()) {
+                    // Logged in yesterday, increase streak
+                    appState.streak = (appState.streak || 0) + 1;
+                } else {
+                    // Missed a day, reset streak
+                    appState.streak = 1;
+                }
+
+                // Apply logic based on penalties
+                if (penaltyPoints > 0) {
+                    appState.totalScore -= penaltyPoints;
+                    appState.dailyMessage = `New day started. You were penalized ${penaltyPoints} points for incomplete tasks yesterday.`;
+                } else {
+                    appState.dailyMessage = `Welcome back! Your 10 daily points have been renewed.`;
+                }
+
+                // Reset for the new day
+                appState.lastLoginDate = todayStr;
+                appState.availablePoints = 10;
+                appState.tasks = []; 
+                saveState();
+            } else {
+                // Keep the streak active for today but clear previous daily messages
+                if(appState.streak === undefined) appState.streak = 1; 
+                appState.dailyMessage = ''; 
+            }
+        }
+
+        // Add task logic
+        function addTask() {
+            const nameInput = document.getElementById('task-name');
+            const weightInput = document.getElementById('task-weight');
+            const name = nameInput.value.trim();
+            const weight = parseInt(weightInput.value);
+
+            if (!name) return alert('Please enter a task name.');
+            if (isNaN(weight) || weight <= 0) return alert('Assign a valid weight (1-10).');
+            if (weight > appState.availablePoints) return alert(`You only have ${appState.availablePoints} points left today.`);
+
+            appState.availablePoints -= weight;
+            appState.tasks.push({
+                id: Date.now(), 
+                name: name,
+                weight: weight,
+                completed: false
+            });
+
+            nameInput.value = '';
+            weightInput.value = '';
+            appState.dailyMessage = ''; // Clear message for a cleaner UI
+            
+            saveState();
+            renderUI();
+        }
+
+        // Complete task logic
+        function completeTask(taskId) {
+            const task = appState.tasks.find(t => t.id === taskId);
+            if (task && !task.completed) {
+                task.completed = true;
+                appState.totalScore += task.weight; 
+                saveState();
+                renderUI();
+            }
+        }
+
+        // Update the DOM
+        function renderUI() {
+            document.getElementById('total-score').innerText = appState.totalScore;
+            document.getElementById('available-points').innerText = appState.availablePoints;
+            document.getElementById('streak-days').innerText = appState.streak;
+            document.getElementById('notification').innerText = appState.dailyMessage;
+
+            const addBtn = document.getElementById('add-btn');
+            const taskNameInput = document.getElementById('task-name');
+            const taskWeightInput = document.getElementById('task-weight');
+            
+            if (appState.availablePoints === 0) {
+                addBtn.disabled = true;
+                taskNameInput.disabled = true;
+                taskWeightInput.disabled = true;
+                taskNameInput.placeholder = "Daily limit reached.";
+            } else {
+                addBtn.disabled = false;
+                taskNameInput.disabled = false;
+                taskWeightInput.disabled = false;
+                taskNameInput.placeholder = "What needs to be done?";
+            }
+
+            const taskList = document.getElementById('task-list');
+            taskList.innerHTML = ''; 
+
+            if (appState.tasks.length === 0) {
+                taskList.innerHTML = `<div class="empty-state">No tasks created yet today. Add one from the sidebar!</div>`;
+                return;
+            }
+
+            appState.tasks.forEach(task => {
+                const taskDiv = document.createElement('div');
+                taskDiv.className = `task ${task.completed ? 'completed' : ''}`;
+                
+                const infoDiv = document.createElement('div');
+                infoDiv.className = 'task-info';
+                infoDiv.innerHTML = `
+                    <span class="weight-badge">${task.weight}</span>
+                    <span class="task-title">${task.name}</span>
+                `;
+                taskDiv.appendChild(infoDiv);
+
+                if (!task.completed) {
+                    const completeBtn = document.createElement('button');
+                    completeBtn.className = 'btn-complete';
+                    completeBtn.innerText = 'Complete';
+                    completeBtn.onclick = () => completeTask(task.id);
+                    taskDiv.appendChild(completeBtn);
+                } else {
+                    const doneSpan = document.createElement('span');
+                    doneSpan.className = 'done-text';
+                    doneSpan.innerText = '✓ Done';
+                    taskDiv.appendChild(doneSpan);
+                }
+
+                taskList.appendChild(taskDiv);
+            });
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>
